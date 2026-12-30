@@ -1,0 +1,9 @@
+---
+import CasePage from '../../components/CasePage.astro';
+import t from '../../../content/en.json';
+import { cases } from '../../lib/cases';
+
+export const getStaticPaths = () => cases.map((c) => ({ params: { slug: c.slug }, props: { id: c.id } }));
+---
+
+<CasePage t={t} id={Astro.props.id} />

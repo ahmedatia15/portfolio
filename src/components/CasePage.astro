@@ -1,0 +1,97 @@
+---
+// One project: facts, full gallery, and for the Canva course the campaign numbers.
+import Base from './Base.astro';
+import Icon from './Icon.astro';
+import Plate from './Plate.astro';
+import Reel from './Reel.astro';
+import { cases, type CaseId } from '../lib/cases';
+import type en from '../../content/en.json';
+
+interface Props { t: typeof en; id: CaseId }
+const { t, id } = Astro.props;
+const h = t.home;
+const c = t.cases[id];
+const canva = t.cases.canva;
+const alt = t.alt as Record<string, string>;
+const posters = t.posters as Record<string, string>;
+const home = t.lang === 'ar' ? '/ar/' : '/';
+const at = cases.findIndex((x) => x.id === id);
+const me = cases[at];
+const next = cases[(at + 1) % cases.length];
+const abMax = Math.max(...canva.ab.map((r) => r.count));
+
+// "img:" and "reel:" items in reading order; the number is the share of a 12-column row.
+const galleries: Record<CaseId, [string, number][]> = {
+  canva: [['img:canva-01', 6], ['img:canva-02', 6]],
+  booth: [['img:booth-09', 7], ['img:booth-01', 5], ['img:booth-03', 4], ['img:booth-05', 4], ['img:booth-08', 4]],
+  helloworld: [['img:speaker-slide', 7], ['img:helloworld-01', 5], ['img:helloworld-03', 12]],
+  podcat: [['reel:podcat-01', 4], ['img:podcat-02', 4], ['img:podcat-01', 4], ['reel:podcat-02', 5]],
+  station: [['reel:station-01', 8], ['img:station-01', 4]],
+  catathon: [['reel:catathon-01', 12]],
+  scoop: Array.from({ length: 8 }, (_, i) => [`img:scoop-0${i + 1}`, 6] as [string, number]),
+};
+const items = galleries[id].map(([ref, span]) => ({ kind: ref.split(':')[0], src: ref.split(':')[1], span }));
+const captions = canva.mediaCaptions as Record<string, string>;
+const role = [t.meta.title.split('|')[0].trim(), c.title].join(' | ');
+---
+
+<Base t={t} title={role} description={`${c.subtitle}. ${c.body[0]}`} path={`/work/${me.slug}/`} page="case">
+  <article class="case" style={`--tint: ${me.tint}`}>
+    <header class="case-top">
+      <div class="wrap">
+        <p class="eyebrow">{c.subtitle}</p>
+        <h1 data-words>{c.title}</h1>
+        <p class="case-role">{c.role}</p>
+        <ul class="tags">{h.tags[id].map((x) => <li>{x}</li>)}</ul>
+      </div>
+    </header>
+
+    <div class="wrap case-text">{c.body.map((p) => <p>{p}</p>)}</div>
+
+    {id === 'canva' && (
+      <section class="wrap results" aria-labelledby="res-h">
+        <h2 id="res-h">{canva.resultsHeading}</h2>
+        <dl class="stat-row results-main">
+          {canva.results.map((r) => <div><dt>{r.label}</dt><dd>{r.value}</dd></div>)}
+        </dl>
+        <div class="results-two">
+          <div class="card">
+            <h3>{canva.abHeading}</h3>
+            <ul class="ab">
+              {canva.ab.map((r, i) => (
+                <li class:list={{ 'ab-lead': i === 0 }}>
+                  <span class="ab-label">{r.label}</span>
+                  <span class="ab-value">{r.value}</span>
+                  <span class="ab-bar" style={`--w: ${(r.count / abMax) * 100}%`} aria-hidden="true"><span></span></span>
+                  <span class="ab-note">{r.note}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <dl class="card dark reach">
+            {canva.reach.map((r) => <div><dt>{r.label}</dt><dd>{r.value}</dd></div>)}
+          </dl>
+        </div>
+      </section>
+    )}
+
+    <div class="wrap gallery">
+      {items.map((m) =>
+        m.kind === 'reel' ? (
+          <Reel id={m.src} label={posters[m.src]} caption={t.captions.video} labels={t.captions} style={`--span: ${m.span}; --rows: ${m.src === 'podcat-01' ? 2 : 1}`} />
+        ) : (
+          <Plate id={m.src} alt={alt[m.src]} caption={captions[m.src]} sizes={`(min-width: 60em) ${Math.round((m.span / 12) * 90)}vw, 100vw`} style={`--span: ${m.span}`} view />
+        ),
+      )}
+    </div>
+    {id !== 'canva' && id !== 'catathon' && <p class="wrap credit">{t.captions.ledMedia}</p>}
+
+    <nav class="wrap case-next" aria-label={h.nav.projects}>
+      <a class="pill pill-light" href={`${home}#work`}>{h.work.all}</a>
+      <a class="case-next-link" href={`${home}work/${next.slug}/`}>
+        <span>{h.work.next}</span>
+        <b>{t.cases[next.id].title}<Icon name="up" /></b>
+      </a>
+    </nav>
+  </article>
+</Base>

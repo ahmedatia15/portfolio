@@ -41,6 +41,93 @@
     "play": "Play introduction",
     "replay": "Replay"
   },
+  "home": {
+    "nav": { "home": "Home", "talk": "Let's talk", "menu": "Open menu", "close": "Close menu", "projects": "Projects", "pauseMotion": "Pause motion", "playMotion": "Play motion" },
+    "hero": {
+      "lead": "I",
+      "verbs": ["Capture", "Write", "Plan", "Publish"],
+      "rest": "Content that reaches people",
+      "spoken": "I capture, write, plan and publish content that reaches people",
+      "doodle": "Doodle here",
+      "hello": "hello there"
+    },
+    "board": {
+      "label": "Drawing board. Draw with a mouse, pen or finger.",
+      "tools": "Drawing tools",
+      "select": "Move", "pencil": "Pencil", "eraser": "Eraser", "shape": "Rectangle", "text": "Text", "fill": "Fill",
+      "color": "Change colour", "undo": "Undo", "redo": "Redo", "clear": "Clear board", "typeHere": "Type here"
+    },
+    "services": {
+      "eyebrow": "What I do",
+      "heading": "Services that take a post from idea to numbers.",
+      "items": [
+        { "icon": "plan", "title": "Content strategy", "text": "Content calendars, approvals and posting times for Facebook and Instagram pages." },
+        { "icon": "camera", "title": "Photography", "text": "Event coverage on site: choosing the angle, the light and the moment." },
+        { "icon": "pen", "title": "Copywriting", "text": "Captions, scripts and campaign copy in Arabic and English." },
+        { "icon": "target", "title": "Paid ads", "text": "Meta messaging campaigns, A/B tests and reports on what each result cost." },
+        { "icon": "video", "title": "Video direction", "text": "Podcast episodes, launch films and reels, directed from plan to final cut." }
+      ]
+    },
+    "work": { "eyebrow": "Portfolio", "heading": "Selected Works", "view": "View project", "next": "Next project", "all": "All projects" },
+    "tags": {
+      "canva": ["Paid ads", "445 conversations"],
+      "booth": ["Event coverage", "Season launch"],
+      "helloworld": ["Public speaking", "Media coverage"],
+      "podcat": ["Podcast", "Production"],
+      "station": ["Launch campaign", "Six tracks"],
+      "catathon": ["Promotion", "Registration"],
+      "scoop": ["Post design", "Eight posts"]
+    },
+    "about": {
+      "heading": "About me",
+      "name": "I'm Ahmed Atia.",
+      "bold": "A social media specialist who plans the content, shoots it, and runs the ads behind it.",
+      "cta": "Let's work together",
+      "first": "Ahmed",
+      "photoAlt": "Ahmed Atia speaking into a microphone on stage, shown in black and white.",
+      "timeline": "Experience"
+    },
+    "bento": {
+      "heading": "How I work",
+      "craft": "Shooting on site",
+      "craftItems": ["Angle", "Light", "Moment"],
+      "tilt": "Two languages",
+      "leadEyebrow": "Leadership",
+      "leadValue": "100+",
+      "leadUnit": "members",
+      "teamEyebrow": "Mentoring",
+      "team": "Six circles, one team",
+      "teamA": "Video",
+      "teamB": "Design",
+      "sold": "Paid enrollments",
+      "soldText": "From the ad campaign for my own Canva course.",
+      "soldValue": "50",
+      "process": "My process",
+      "steps": ["Plan", "Write", "Capture", "Publish", "Measure"]
+    },
+    "faq": {
+      "eyebrow": "FAQ",
+      "heading": "Good to know",
+      "items": [
+        { "q": "Which languages do you work in?", "a": "Arabic is my native language, and I work in English at a professional level. I have written and reviewed content in both." },
+        { "q": "Did you shoot the event photos?", "a": "The photos in the Photography section are mine. Event media in the projects comes from the team I led, and the videos were produced by the Video Editing circle under my direction." },
+        { "q": "Have you run paid campaigns?", "a": "Yes. I ran a Meta messaging campaign for my own Canva course: 445 conversations at EGP 2.72 each, and 50 paid enrollments." },
+        { "q": "Where are you based?", "a": "Mansoura, Egypt." }
+      ]
+    },
+    "contact": {
+      "heading": "Ready to talk about your content?",
+      "text": "Tell me about the page, the event or the campaign. I'll get back to you.",
+      "name": "Name", "namePh": "Your name",
+      "subject": "Subject", "subjectPh": "What is it about?",
+      "message": "Message", "messagePh": "Write your message here",
+      "submit": "Send by email", "whatsapp": "Send on WhatsApp",
+      "hint": "Opens your email app or WhatsApp with the message ready to send.",
+      "required": "Write a message first.",
+      "greeting": "Portfolio message"
+    },
+    "closing": { "lead": "Let's", "words": ["capture", "write", "plan", "publish"], "rest": "new content together.", "badge": "Available for work" }
+  },
   "snapshot": {
     "heading": "In numbers",
     "items": [

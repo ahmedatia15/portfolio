@@ -2,7 +2,7 @@
 //
 //   node scripts/make-brand.mjs
 //
-// Favicon: an "AA" monogram drawn as two condensed A's sharing one leg, crossbars in amber.
+// Favicon: an "AA" monogram drawn as two condensed A's sharing one leg, crossbars in orange.
 // OG images (1200x630, EN + AR): rendered from an HTML layout with headless Chrome or Edge,
 // using the site's own fonts and the hero photo, then saved as JPEG in public/.
 
@@ -18,9 +18,10 @@ const SITE = join(here, '..');
 const PUBLIC = join(SITE, 'public');
 const NM = join(SITE, 'node_modules');
 
-const GROUND = '#151311';
-const TEXT = '#ede7dd';
-const AMBER = '#dba25b';
+const GROUND = '#121212';
+const TEXT = '#ffffff';
+const ORANGE = '#f08a3c';
+const INK = '#151515';
 
 // ---------- Favicon ----------
 
@@ -28,7 +29,7 @@ const monogram = (pad = 0) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="
   <rect x="${-pad}" y="${-pad}" width="${64 + pad * 2}" height="${64 + pad * 2}" fill="${GROUND}"/>
   <defs><clipPath id="b"><rect x="0" y="6" width="64" height="47"/></clipPath></defs>
   <g clip-path="url(#b)">
-    <path d="M10 40.5 H29 M35 40.5 H54" stroke="${AMBER}" stroke-width="4.5"/>
+    <path d="M10 40.5 H29 M35 40.5 H54" stroke="${ORANGE}" stroke-width="4.5"/>
     <path d="M6.5 60 L19.5 11 L32 58 L44.5 11 L57.5 60" fill="none" stroke="${TEXT}" stroke-width="6.5" stroke-linejoin="miter" stroke-miterlimit="10"/>
   </g>
 </svg>
@@ -82,22 +83,22 @@ const photo = pathToFileURL(join(SITE, 'src', 'assets', 'media', 'speaker', 'spe
 const en = JSON.parse(readFileSync(join(SITE, 'content', 'en.json'), 'utf8'));
 const ar = JSON.parse(readFileSync(join(SITE, 'content', 'ar.json'), 'utf8'));
 
+// The home page's hero in one frame: light field, name, sticker, and the speaker photo.
 const og = (t) => `<!doctype html><html lang="${t.lang}" dir="${t.dir}"><head><meta charset="utf-8"><style>
-@font-face { font-family: Display; src: url(${font('@fontsource-variable/sofia-sans-extra-condensed', 'sofia-sans-extra-condensed-latin-wght-normal.woff2')}); font-weight: 100 900; }
-@font-face { font-family: Text; src: url(${font('@fontsource-variable/hanken-grotesk', 'hanken-grotesk-latin-wght-normal.woff2')}); font-weight: 100 900; }
-@font-face { font-family: ArDisplay; src: url(${font('@fontsource-variable/alexandria', 'alexandria-arabic-wght-normal.woff2')}); font-weight: 100 900; }
-@font-face { font-family: ArText; src: url(${font('@fontsource/ibm-plex-sans-arabic', 'ibm-plex-sans-arabic-arabic-500-normal.woff2')}); font-weight: 500; }
-html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: ${GROUND}; color: ${TEXT}; }
-.photo { position: absolute; inset-block: 0; inset-inline-end: 0; width: 640px; background: url(${photo}) 50% 22% / cover; filter: brightness(.86) contrast(1.06) saturate(.86); }
-.photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to ${t.dir === 'rtl' ? 'left' : 'right'}, ${GROUND} 0, rgba(21,19,17,.55) 22%, rgba(21,19,17,0) 48%); }
-.copy { position: absolute; inset-inline-start: 72px; inset-block-end: 72px; width: 640px; }
-h1 { margin: 0; font: 700 ${t.lang === 'ar' ? '128px/1.15 ArDisplay' : '176px/.84 Display'}; ${t.lang === 'ar' ? '' : 'text-transform: uppercase;'} }
-.rule { width: 72px; height: 2px; background: ${AMBER}; margin: 34px 0 24px; }
-p { margin: 0; font: 600 ${t.lang === 'ar' ? '38px/1.4 ArDisplay' : '46px/1.05 Display'}; }
-.tags { margin-top: 10px; color: #cfc8bd; font: ${t.lang === 'ar' ? '500 28px/1.5 ArText' : '500 26px/1.3 Text'}; }
+@font-face { font-family: Caslon; src: url(${font('@fontsource-variable/libre-caslon-condensed', 'libre-caslon-condensed-latin-wght-normal.woff2')}); font-weight: 400 700; }
+@font-face { font-family: Text; src: url(${font('@fontsource-variable/merriweather-sans', 'merriweather-sans-latin-wght-normal.woff2')}); font-weight: 300 800; }
+@font-face { font-family: Messiri; src: url(${font('@fontsource-variable/el-messiri', 'el-messiri-arabic-wght-normal.woff2')}); font-weight: 400 700; }
+@font-face { font-family: Plex; src: url(${font('@fontsource/ibm-plex-sans-arabic', 'ibm-plex-sans-arabic-arabic-500-normal.woff2')}); font-weight: 500; }
+html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; color: ${INK}; }
+body { background: linear-gradient(56deg, #ffe0c4 6%, #fff3df 24%, #ffecee 36%, #f3e1fd 43%, #d3e0ff 50%, #c2dafe 57%, #fbe4f6 65%, #c4dcff 73%, #eef8ff 86%, #fff); }
+.photo { position: absolute; inset-block: 48px; inset-inline-end: 48px; width: 430px; border-radius: 36px; background: url(${photo}) 46% 20% / 150%; box-shadow: 0 24px 60px -20px rgb(60 40 90 / .45); }
+.copy { position: absolute; inset-inline-start: 72px; inset-block: 0; width: 620px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+h1 { margin: 0; font: 500 ${t.lang === 'ar' ? '104px/1.35' : '124px/1.05'} Caslon, Messiri; }
+p { margin: 26px 0 0; padding: ${t.lang === 'ar' ? '4px 20px 12px' : '4px 20px 8px'}; border: 4px solid ${INK}; border-radius: 14px; background: #f58d3d; box-shadow: 0 7px 0 ${INK}; font: 500 ${t.lang === 'ar' ? '38px/1.5' : '50px/1.25'} Caslon, Messiri; transform: rotate(-2deg); white-space: nowrap; }
+.tags { margin-top: 38px; color: #38363a; font: 500 27px/1.5 Text, Plex; }
 </style></head><body>
 <div class="photo"></div>
-<div class="copy"><h1>${t.hero.name}</h1><div class="rule"></div><p>${t.hero.role}</p><div class="tags">${t.hero.tags.join(' · ')}</div></div>
+<div class="copy"><h1>${t.hero.name}</h1><p>${t.hero.role}</p><div class="tags">${t.hero.tags.join(' · ')}</div></div>
 </body></html>`;
 
 const tmp = join(tmpdir(), `og-${Date.now()}`);

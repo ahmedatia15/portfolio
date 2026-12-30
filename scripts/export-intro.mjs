@@ -59,8 +59,8 @@ if (!browser) {
 // The stage fills the whole viewport; the 9:16 layout applies because the viewport is phone-width.
 const STAGE_ONLY = `
   html, body { overflow: hidden !important; }
-  .intro-stage { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; aspect-ratio: auto !important; z-index: 2147483647; }
-  .intro-controls, .topbar, astro-dev-toolbar { display: none !important; }
+  .intro-stage { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; aspect-ratio: auto !important; border-radius: 0 !important; z-index: 2147483647; }
+  .intro-controls, .nav, .view-cursor, astro-dev-toolbar { display: none !important; }
 `;
 
 async function render(lang) {
@@ -109,7 +109,7 @@ async function render(lang) {
 }
 
 try {
-  for (const lang of ['en', 'ar']) await render(lang);
+  await Promise.all(['en', 'ar'].map(render));
 } finally {
   await browser.close();
   server.close();

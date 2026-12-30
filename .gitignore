@@ -25,3 +25,6 @@ pnpm-debug.log*
 
 # design-tool session data (local paths, a local preview token)
 .impeccable/
+
+# reference captures and comparison sheets
+.reanimate/

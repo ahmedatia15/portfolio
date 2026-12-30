@@ -4,9 +4,21 @@
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function reveals() {
-  // Plates start hidden only once this script is running, so a failed load never hides content.
+  for (const el of document.querySelectorAll<HTMLElement>('[data-words]')) {
+    const words = el.textContent!.trim().split(/\s+/);
+    el.replaceChildren(
+      ...words.flatMap((word, i) => {
+        const s = document.createElement('span');
+        s.className = 'w';
+        s.style.setProperty('--w', String(i));
+        s.textContent = word;
+        return i ? [' ', s] : [s];
+      }),
+    );
+  }
+  // Things start hidden only once this script is running, so a failed load never hides content.
   document.documentElement.classList.add('js');
-  const plates = document.querySelectorAll<HTMLElement>('[data-reveal]');
+  const plates = document.querySelectorAll<HTMLElement>('[data-reveal], [data-words]');
   if (reduceMotion() || !('IntersectionObserver' in window)) {
     plates.forEach((p) => p.classList.add('is-in'));
     return;
@@ -118,42 +130,6 @@ function reels() {
 // Mouse and trackpad only: touch screens and reduced motion get static tiles and the normal cursor.
 const finePointer = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches && !reduceMotion();
 
-// Tools: each tile tilts toward the cursor (the lift itself is CSS :hover).
-function tilt() {
-  if (!finePointer()) return;
-  const MAX = 9; // degrees
-  for (const tile of document.querySelectorAll<HTMLElement>('[data-tilt]')) {
-    const face = tile.firstElementChild as HTMLElement;
-    // Measured once on entry: the tile's own transform would otherwise feed back into the angle.
-    let rect: DOMRect | null = null;
-    let frame = 0;
-    let px = 0;
-    let py = 0;
-    const clamp = (n: number) => Math.max(-0.5, Math.min(0.5, n));
-    tile.addEventListener('pointerenter', (e) => {
-      if (e.pointerType === 'mouse') rect = tile.getBoundingClientRect();
-    });
-    tile.addEventListener('pointermove', (e) => {
-      if (!rect) return;
-      px = clamp((e.clientX - rect.left) / rect.width - 0.5);
-      py = clamp((e.clientY - rect.top) / rect.height - 0.5);
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        face.style.setProperty('--rx', `${(-py * 2 * MAX).toFixed(2)}deg`);
-        face.style.setProperty('--ry', `${(px * 2 * MAX).toFixed(2)}deg`);
-      });
-    });
-    tile.addEventListener('pointerleave', () => {
-      rect = null;
-      cancelAnimationFrame(frame);
-      frame = 0;
-      face.style.removeProperty('--rx');
-      face.style.removeProperty('--ry');
-    });
-  }
-}
-
 // Galleries: a small VIEW label replaces the cursor over images and eases after the pointer.
 function viewCursor() {
   const el = document.querySelector<HTMLElement>('.view-cursor');
@@ -172,7 +148,7 @@ function viewCursor() {
   };
 
   const update = (target: Element | null) => {
-    const over = !!target?.closest('[data-view] .plate-frame');
+    const over = !!target?.closest('[data-view] .plate-frame, [data-cursor]');
     if (over && !on) {
       // Appear where the pointer is, then follow it.
       x = tx;
@@ -266,11 +242,193 @@ function intro() {
   near.observe(section.querySelector('.intro-stage')!);
 }
 
+// Everything that moves by itself listens to one switch (WCAG 2.2.2).
+let still = false;
+function motionSwitch() {
+  const btn = document.querySelector<HTMLButtonElement>('[data-motion]');
+  if (!btn || reduceMotion()) return;
+  btn.hidden = false;
+  btn.addEventListener('click', () => {
+    still = !still;
+    document.documentElement.classList.toggle('is-still', still);
+    const label = still ? btn.dataset.play! : btn.dataset.pause!;
+    btn.setAttribute('aria-label', label);
+    btn.title = label;
+  });
+}
+
+// Runs `step` every `ms` while `el` is on screen, the tab is visible and motion is on.
+function every(el: Element, ms: number, step: () => void) {
+  if (reduceMotion()) return;
+  let seen = false;
+  new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; }).observe(el);
+  setInterval(() => { if (seen && !still && !document.hidden) step(); }, ms);
+}
+
+// Hero: the sticker changes word and colour; its width follows the word.
+function sticker() {
+  const box = document.querySelector<HTMLElement>('[data-sticker]');
+  if (!box) return;
+  const words = [...box.children] as HTMLElement[];
+  let at = 0;
+  const fit = () => { box.style.width = `${words[at].offsetWidth}px`; };
+  document.fonts.ready.then(fit);
+  window.addEventListener('resize', fit, { passive: true });
+  every(box, 2400, () => {
+    words[at].classList.remove('is-on');
+    at = (at + 1) % words.length;
+    words[at].classList.add('is-on');
+    fit();
+  });
+}
+
+// The board lies back at the top of the page and straightens as it scrolls into view.
+function boardTilt(board: HTMLElement) {
+  if (reduceMotion()) return;
+  let frame = 0;
+  const set = () => {
+    frame = 0;
+    board.style.setProperty('--tilt', Math.max(0, 1 - window.scrollY / 380).toFixed(3));
+  };
+  set();
+  window.addEventListener('scroll', () => { frame ||= requestAnimationFrame(set); }, { passive: true });
+}
+
+function board() {
+  const el = document.querySelector<HTMLElement>('[data-board]');
+  if (!el) return;
+  boardTilt(el);
+  import('./board').then((m) => m.initBoard(el));
+}
+
+// The ground behind the projects takes the tint of the card on top.
+function tints() {
+  const section = document.querySelector<HTMLElement>('.works');
+  if (!section || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) if (e.isIntersecting) section.style.setProperty('--tint', (e.target as HTMLElement).dataset.tint!);
+    },
+    { rootMargin: '-45% 0px -45% 0px' },
+  );
+  section.querySelectorAll('[data-tint]').forEach((el) => io.observe(el));
+}
+
+// Nav: mark the section being read; the phone menu closes when one of its links is followed.
+function nav() {
+  const mark = (key: string) => {
+    for (const a of document.querySelectorAll('[data-nav]')) {
+      if (a.getAttribute('data-nav') === key) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    }
+  };
+  if (document.body.dataset.page === 'case') mark('work');
+  else if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) => { for (const e of entries) if (e.isIntersecting) mark((e.target as HTMLElement).dataset.section!); },
+      { rootMargin: '-40% 0px -55% 0px' },
+    );
+    document.querySelectorAll('[data-section]').forEach((el) => io.observe(el));
+  }
+  const menu = document.getElementById('menu');
+  menu?.addEventListener('click', (e) => {
+    if ((e.target as Element).closest('a')) menu.hidePopover?.();
+  });
+}
+
+function steps() {
+  const list = document.querySelector('[data-steps]');
+  if (!list) return;
+  let at = 0;
+  every(list, 1500, () => {
+    list.children[at].classList.remove('is-on');
+    at = (at + 1) % list.children.length;
+    list.children[at].classList.add('is-on');
+  });
+}
+
+// Footer: the line types one verb after another.
+function typing() {
+  const el = document.querySelector<HTMLElement>('[data-words-list]');
+  if (!el) return;
+  const words = el.dataset.wordsList!.split('|');
+  let word = 0;
+  let n = words[0].length;
+  let dir = -1;
+  let hold = 14;
+  every(el, 90, () => {
+    if (hold-- > 0) return;
+    hold = 0;
+    n += dir;
+    if (n <= 0) {
+      n = 0;
+      dir = 1;
+      word = (word + 1) % words.length;
+    } else if (n >= words[word].length) {
+      dir = -1;
+      hold = 18;
+    }
+    // A no-break space keeps the line's height while the word is empty.
+    el.textContent = words[word].slice(0, n) || '\u00a0';
+  });
+}
+
+// The form writes the message; the visitor's own mail app or WhatsApp sends it.
+function contactForm() {
+  const form = document.querySelector<HTMLFormElement>('.card-form');
+  if (!form) return;
+  form.hidden = false;
+  const message = form.elements.namedItem('message') as HTMLTextAreaElement;
+  const error = form.querySelector<HTMLElement>('.form-error')!;
+  message.addEventListener('input', () => {
+    error.textContent = '';
+    message.removeAttribute('aria-invalid');
+  });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const get = (k: string) => (form.elements.namedItem(k) as HTMLInputElement).value.trim();
+    if (!get('message')) {
+      error.textContent = form.dataset.required!;
+      message.setAttribute('aria-invalid', 'true');
+      message.focus();
+      return;
+    }
+    const subject = get('subject') || form.dataset.greeting!;
+    const body = [get('message'), get('name')].filter(Boolean).join('\n\n');
+    const via = (e.submitter as HTMLButtonElement | null)?.value;
+    if (via === 'wa') window.open(`${form.dataset.wa}?text=${encodeURIComponent(`${subject}\n\n${body}`)}`, '_blank', 'noopener');
+    else location.href = `${form.dataset.mail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  });
+}
+
+// Jumps need real heights: lay out every skipped chapter before the browser scrolls to an anchor.
+function anchors() {
+  const root = document.documentElement;
+  const layOut = () => root.classList.add('is-laid-out');
+  if (location.hash.length > 1) {
+    layOut();
+    document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
+  }
+  addEventListener('hashchange', layOut);
+  document.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest?.('a');
+    if (a?.hash && a.pathname === location.pathname) layOut();
+  }, { capture: true });
+}
+
 export function initPage() {
+  anchors();
   intro();
   reveals();
   reels();
-  tilt();
   viewCursor();
   lightbox();
+  motionSwitch();
+  sticker();
+  board();
+  tints();
+  nav();
+  steps();
+  typing();
+  contactForm();
 }

@@ -1,0 +1,200 @@
+---
+// Shell shared by the home page and the project pages: head, floating nav, contact and footer, lightbox.
+import '../styles/fonts.css';
+import '@fontsource/ibm-plex-sans-arabic/arabic-400.css';
+import '@fontsource/ibm-plex-sans-arabic/arabic-600.css';
+import '../styles/global.css';
+import caslon from '@fontsource-variable/libre-caslon-condensed/files/libre-caslon-condensed-latin-wght-normal.woff2?url';
+import merriweather from '@fontsource-variable/merriweather-sans/files/merriweather-sans-latin-wght-normal.woff2?url';
+import messiri from '@fontsource-variable/el-messiri/files/el-messiri-arabic-wght-normal.woff2?url';
+import plex from '@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-400-normal.woff2?url';
+import plex600 from '@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-600-normal.woff2?url';
+
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import { image } from '../lib/media';
+import { cases } from '../lib/cases';
+import type en from '../../content/en.json';
+import socialIcons from '../lib/social-icons.json';
+
+interface Props {
+  t: typeof en;
+  title: string;
+  description: string;
+  /** Path shared by both languages, without the /ar prefix: "/" or "/work/podcat/". */
+  path: string;
+  page: 'home' | 'case';
+}
+
+const { t, title, description, path, page } = Astro.props;
+const h = t.home;
+const isAr = t.lang === 'ar';
+const home = isAr ? '/ar/' : '/';
+const site = Astro.site!;
+const enUrl = new URL(path, site).href;
+const arUrl = new URL(`/ar${path}`, site).href;
+const canonical = isAr ? arUrl : enUrl;
+const ogImage = new URL(isAr ? '/og-ar.jpg' : '/og.jpg', site).href;
+const switchHref = isAr ? path : `/ar${path}`;
+const preload = isAr ? [messiri, plex, plex600] : [caslon, merriweather];
+const avatar = image('portrait-crop');
+const email = t.contact.links.find((l) => l.id === 'email')!.href;
+const whatsapp = t.contact.links.find((l) => l.id === 'whatsapp')!.href;
+const links = [
+  { href: home, label: h.nav.home, key: 'top' },
+  { href: `${home}#work`, label: t.nav.work, key: 'work' },
+  { href: `${home}#photography`, label: t.nav.photography, key: 'photography' },
+  { href: `${home}#about`, label: t.nav.about, key: 'about' },
+];
+---
+
+<!doctype html>
+<html lang={t.lang} dir={t.dir}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="ar" href={arUrl} />
+    <link rel="alternate" hreflang="x-default" href={enUrl} />
+    {preload.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
+    <meta name="theme-color" content="#faf9f5" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <meta property="og:type" content="profile" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={t.meta.ogAlt} />
+    <meta property="og:locale" content={isAr ? 'ar_AR' : 'en_US'} />
+    <meta property="og:locale:alternate" content={isAr ? 'en_US' : 'ar_AR'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={t.meta.ogAlt} />
+  </head>
+
+  <body data-page={page} id="top">
+    <a class="skip" href="#main">{t.nav.skip}</a>
+
+    <nav class="nav" aria-label={t.nav.label}>
+      <a class="nav-avatar" href={home} aria-label={t.hero.name}>
+        <span><Image src={avatar} alt="" width={160} height={258} format="webp" quality={70} loading="eager" /></span>
+      </a>
+      <ul class="nav-links">
+        {links.map((l) => <li><a href={l.href} data-nav={l.key}>{l.label}</a></li>)}
+        <li><a class="nav-lang" href={switchHref} hreflang={isAr ? 'en' : 'ar'} lang={isAr ? 'en' : 'ar'}>{t.nav.switchTo}<span class="sr-only"> {t.nav.switchLabel}</span></a></li>
+      </ul>
+      <a class="pill nav-talk" href="#contact"><Icon name="mail" />{h.nav.talk}</a>
+      <button type="button" class="nav-menu" popovertarget="menu" aria-label={h.nav.menu}><Icon name="menu" /></button>
+    </nav>
+
+    <div id="menu" class="menu" popover>
+      <button type="button" class="menu-close" popovertarget="menu" popovertargetaction="hide" aria-label={h.nav.close}><Icon name="close" /></button>
+      <ul class="menu-tabs">
+        {links.map((l) => <li><a href={l.href} data-nav={l.key}>{l.label}</a></li>)}
+      </ul>
+      <p class="caps">{h.nav.projects}</p>
+      <ul class="menu-work">
+        {cases.map((c) => (
+          <li>
+            <a href={`${home}work/${c.slug}/`}>
+              <span class="menu-thumb"><Image src={image(c.cover)} alt="" width={120} format="webp" quality={60} loading="lazy" style={`object-position: ${c.pos}`} /></span>
+              <span><b>{t.cases[c.id].title}</b><small>{t.cases[c.id].subtitle}</small></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="menu-foot">
+        <a class="pill" href="#contact"><Icon name="mail" />{h.nav.talk}</a>
+        <a class="pill pill-light" href={switchHref} hreflang={isAr ? 'en' : 'ar'} lang={isAr ? 'en' : 'ar'}>{isAr ? 'English' : 'العربية'}</a>
+      </div>
+    </div>
+
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+
+    <footer class="end" id="contact">
+      <section class="cta" aria-labelledby="contact-h">
+        <form class="card-form" data-mail={email} data-wa={whatsapp} data-greeting={h.contact.greeting} data-required={h.contact.required} novalidate hidden>
+          <label for="f-name">{h.contact.name}</label>
+          <input id="f-name" name="name" type="text" autocomplete="name" placeholder={h.contact.namePh} />
+          <label for="f-subject">{h.contact.subject}</label>
+          <input id="f-subject" name="subject" type="text" placeholder={h.contact.subjectPh} />
+          <label for="f-message">{h.contact.message}</label>
+          <textarea id="f-message" name="message" rows="4" placeholder={h.contact.messagePh} required aria-describedby="f-error f-hint"></textarea>
+          <p class="form-error" id="f-error" role="alert"></p>
+          <button type="submit" class="form-send" value="mail">{h.contact.submit}</button>
+          <button type="submit" class="form-send form-wa" value="wa">{h.contact.whatsapp}<span class="sr-only"> ({t.captions.newTab})</span></button>
+          <p class="form-hint" id="f-hint">{h.contact.hint}</p>
+        </form>
+        <div class="cta-text">
+          <h2 id="contact-h" data-words>{h.contact.heading}</h2>
+          <p>{h.contact.text}</p>
+          <ul class="social">
+            {t.contact.links.map((l) => (
+              <li>
+                <a
+                  href={l.href}
+                  aria-label={l.href.startsWith('http') ? `${l.label} (${t.captions.newTab})` : l.label}
+                  title={l.label}
+                  target={l.href.startsWith('http') ? '_blank' : undefined}
+                  rel={l.href.startsWith('http') ? 'noopener' : undefined}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true" set:html={socialIcons[l.icon as keyof typeof socialIcons]} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <div class="closing">
+        <p class="closing-line">
+          <span class="sr-only">{h.closing.lead} {h.closing.words.at(-1)} {h.closing.rest}</span>
+          <span aria-hidden="true"><span class="closing-top">{h.closing.lead} <span class="typed" data-words-list={h.closing.words.join('|')}>{h.closing.words[0]}</span><i class="caret"></i></span>
+          <span class="closing-rest">{h.closing.rest}</span></span>
+        </p>
+        <a class="badge" href={email} aria-label={`${h.closing.badge}. ${t.contact.links[0].label}`}>
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <defs><path id="ring" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0" /></defs>
+            <text><textPath href="#ring" textLength={isAr ? undefined : 284}>{`${h.closing.badge} • `.repeat(isAr ? 4 : 2)}</textPath></text>
+          </svg>
+          <Icon name="mail" />
+        </a>
+      </div>
+
+      <div class="end-links">
+        <p>{t.footer.note}</p>
+        <ul>
+          <li><a href={t.hero.cvHref} download>{t.hero.downloadCv}<Icon name="down" /></a></li>
+          {links.slice(1).map((l) => <li><a href={l.href}>{l.label}<Icon name="up" /></a></li>)}
+          <li><a href="#top">{t.footer.top}<Icon name="up" /></a></li>
+        </ul>
+      </div>
+    </footer>
+
+    <div class="view-cursor" aria-hidden="true"><span>{t.captions.view}</span></div>
+
+    <!-- Gallery lightbox: page.ts adds an open button to each [data-view] plate and fills the stage. -->
+    <dialog class="lightbox" aria-label={t.captions.open} data-open-label={t.captions.open}>
+      <button type="button" class="lightbox-close" aria-label={t.captions.close}><Icon name="close" /></button>
+      <div class="lightbox-stage"></div>
+    </dialog>
+
+    <script>
+      import { initPage } from '../scripts/page';
+      initPage();
+    </script>
+  </body>
+</html>
